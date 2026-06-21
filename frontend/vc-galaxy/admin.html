@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VC Galaxy Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #060a10;
+      --bg-panel: #0c1119;
+      --bg-card: rgba(14, 20, 32, 0.88);
+      --gold: #d4af37;
+      --gold-light: #f0d060;
+      --gold-dim: rgba(212, 175, 55, 0.35);
+      --white: #f5f3ef;
+      --muted: #8a919c;
+      --border: rgba(212, 175, 55, 0.2);
+      --success: #4ade80;
+      --font-display: 'Cinzel', serif;
+      --font-body: 'Outfit', sans-serif;
+      --sidebar-w: 220px;
+      --mobile-header-h: 56px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-deep);
+      color: var(--white);
+      min-height: 100vh;
+    }
+    .dash-layout {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: linear-gradient(180deg, #0a0f17 0%, #060a10 100%);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      min-width: 0;
+    }
+    .sidebar-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0 0.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      max-width: 100%;
+    }
+    .sidebar-brand img {
+      display: block;
+      width: 100%;
+      max-width: calc(var(--sidebar-w) - 2rem);
+      height: auto;
+      max-height: 40px;
+      object-fit: contain;
+      object-position: left center;
+    }
+    .sidebar-brand span {
+      font-family: var(--font-display);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      line-height: 1.4;
+    }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+    .sidebar-nav a, .sidebar-nav button {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s;
+      text-align: left;
+      width: 100%;
+    }
+    .sidebar-nav a:hover, .sidebar-nav button:hover,
+    .sidebar-nav a.active {
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-light);
+    }
+    .sidebar-nav svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
+    .sidebar-footer {
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .main {
+      padding: clamp(1.25rem, 3vw, 2rem);
+      overflow-x: hidden;
+      min-width: 0;
+    }
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+    }
+    .topbar-info {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .topbar h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 2.5vw, 1.65rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .topbar p {
+      font-size: clamp(0.78rem, 2vw, 0.85rem);
+      color: var(--muted);
+      margin-top: 0.35rem;
+      line-height: 1.45;
+      max-width: 42ch;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .btn {
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.25s;
+      font-family: var(--font-body);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-gold {
+      border: 1px solid var(--gold);
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold-light);
+    }
+    .btn-gold:hover { background: rgba(212, 175, 55, 0.2); }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:hover { color: var(--white); border-color: var(--gold-dim); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.5;
+    }
+    .metric-card label {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .metric-card strong {
+      display: block;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 600;
+      color: var(--gold-light);
+      margin: 0.35rem 0 0.2rem;
+      font-family: var(--font-display);
+    }
+    .metric-card span { font-size: 0.75rem; color: var(--muted); }
+    .panels {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .panel h2 {
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .plot-bars { display: flex; flex-direction: column; gap: 0.75rem; }
+    .plot-bar-row {
+      display: grid;
+      grid-template-columns: minmax(64px, 80px) minmax(0, 1fr) 28px;
+      gap: 0.5rem 0.65rem;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .plot-bar-row > span:first-child {
+      font-size: 0.72rem;
+      line-height: 1.3;
+    }
+    .plot-bar-track {
+      height: 8px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .plot-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      border-radius: 99px;
+      transition: width 0.6s ease;
+    }
+    .recent-list { list-style: none; display: flex; flex-direction: column; gap: 0.85rem; }
+    .recent-list li {
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.82rem;
+    }
+    .recent-list li:last-child { border-bottom: none; padding-bottom: 0; }
+    .recent-list strong { color: var(--white); display: block; margin-bottom: 0.15rem; }
+    .recent-list span { color: var(--muted); font-size: 0.75rem; }
+    .table-panel { margin-bottom: 2rem; }
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .table-toolbar h2 { margin: 0; flex: 1 1 auto; }
+    .search-input {
+      flex: 1 1 200px;
+      width: 100%;
+      min-width: 0;
+      max-width: 360px;
+      padding: 0.65rem 1rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--gold); }
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); -webkit-overflow-scrolling: touch; }
+    .table-desktop { display: block; }
+    .table-mobile { display: none; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 680px;
+    }
+    thead { background: rgba(212, 175, 55, 0.06); }
+    th {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.85rem 1rem;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      color: var(--muted);
+      vertical-align: top;
+    }
+    td strong { color: var(--white); font-weight: 500; }
+    tr:hover td { background: rgba(212, 175, 55, 0.03); }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      color: var(--success);
+    }
+    .status-pill::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+    .loading-state, .empty-state, .error-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--muted);
+    }
+    .loading-state { color: var(--gold); }
+    .error-state { color: #f87171; }
+
+    /* Mobile enquiry cards */
+    .enquiry-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      padding: 0.85rem;
+    }
+    .enquiry-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .enquiry-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+    .enquiry-card-head strong {
+      font-size: 0.95rem;
+      color: var(--white);
+      line-height: 1.3;
+    }
+    .enquiry-card-meta {
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .enquiry-card-meta span { display: block; word-break: break-word; }
+    .enquiry-card-meta b { color: var(--white); font-weight: 500; }
+
+    /* Mobile top bar + sidebar overlay */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: var(--mobile-header-h);
+      padding: 0.65rem 1rem;
+      margin: -1.25rem -1.25rem 1.25rem;
+      background: rgba(6, 10, 16, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .mobile-topbar-title {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .sidebar-backdrop.visible {
+      display: block;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sidebar-close {
+      display: none;
+      position: absolute;
+      top: 1rem;
+      right: 0.75rem;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .sidebar-close:hover { color: var(--white); border-color: var(--gold-dim); }
+    .mobile-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--gold-light);
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .mobile-menu-btn:hover {
+      border-color: var(--gold-dim);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    @media (max-width: 1100px) {
+      .panels { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .dash-layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: min(var(--sidebar-w), 82vw);
+        max-width: 280px;
+        z-index: 100;
+        transform: translateX(-105%);
+        transition: transform 0.35s ease;
+        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-close { display: flex; align-items: center; justify-content: center; }
+      .sidebar { padding-right: 2.75rem; }
+      .mobile-topbar { display: flex; }
+      .main {
+        padding: 1rem;
+        padding-bottom: 1.5rem;
+      }
+      .mobile-topbar {
+        margin: -1rem -1rem 1.25rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      .topbar { margin-bottom: 1.25rem; }
+      .topbar-info h1 { display: none; }
+      .topbar-actions { width: 100%; justify-content: flex-start; }
+      .search-input { max-width: none; flex-basis: 100%; }
+      .table-toolbar { flex-direction: column; align-items: stretch; }
+    }
+    @media (max-width: 640px) {
+      .topbar { flex-direction: column; align-items: stretch; }
+      .topbar-info { flex-basis: auto; }
+      .topbar h1 { font-size: 1.15rem; }
+      .topbar p { max-width: none; }
+      .metric-card { padding: 1rem; }
+      .metric-card strong { font-size: 1.45rem; }
+      .plot-bar-row {
+        grid-template-columns: minmax(0, 1fr) 24px;
+        grid-template-rows: auto auto;
+      }
+      .plot-bar-row > span:first-child {
+        grid-column: 1 / -1;
+      }
+      .plot-bar-row > span:last-child {
+        text-align: right;
+      }
+      .table-desktop { display: none; }
+      .table-mobile { display: block; }
+      .panel { padding: 1rem; }
+      th, td { padding: 0.7rem 0.75rem; }
+    }
+    @media (max-width: 380px) {
+      .btn { padding: 0.5rem 0.85rem; font-size: 0.72rem; }
+      .mobile-topbar-title { font-size: 0.65rem; }
+    }
+
+    /* Logout confirmation popup */
+    .confirm-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease, visibility 0.3s;
+    }
+    .confirm-modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .confirm-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 5, 8, 0.78);
+      backdrop-filter: blur(8px);
+    }
+    .confirm-modal-dialog {
+      position: relative;
+      width: min(100%, 400px);
+      padding: 2rem 1.75rem 1.5rem;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 0%, rgba(212, 175, 55, 0.12), transparent 60%),
+        linear-gradient(165deg, rgba(14, 20, 32, 0.98), rgba(6, 10, 16, 0.99));
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+      transform: scale(0.94) translateY(10px);
+      transition: transform 0.35s ease;
+    }
+    .confirm-modal.open .confirm-modal-dialog {
+      transform: scale(1) translateY(0);
+    }
+    .confirm-modal-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 1rem;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.1);
+    }
+    .confirm-modal-dialog h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--white);
+      margin-bottom: 0.55rem;
+    }
+    .confirm-modal-dialog p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 1.5rem;
+    }
+    .confirm-modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .confirm-modal-actions .btn {
+      min-width: 120px;
+      justify-content: center;
+    }
+    .btn-danger {
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      background: rgba(248, 113, 113, 0.12);
+      color: #fca5a5;
+    }
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.22);
+      border-color: rgba(248, 113, 113, 0.75);
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close menu">×</button>
+      <div class="sidebar-brand">
+        <img src="../images/shr.png" alt="SHR" />
+        <span>VC Galaxy<br>Admin</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a href="index.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+          View Website
+        </a>
+        <button type="button" id="logoutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          Logout
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        Sweet Home Realty<br>
+        Lead management panel
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="mobile-topbar">
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">☰</button>
+        <span class="mobile-topbar-title">Admin Dashboard</span>
+      </header>
+
+      <div class="topbar">
+        <div class="topbar-info">
+          <h1>Admin Dashboard</h1>
+          <p>All contact enquiries from VC Galaxy website</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill" id="liveStatus">Live</span>
+          <button type="button" class="btn btn-gold" id="refreshBtn">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-card">
+          <label>Total Enquiries</label>
+          <strong id="statTotal">—</strong>
+          <span>All time leads</span>
+        </div>
+        <div class="metric-card">
+          <label>This Week</label>
+          <strong id="statWeek">—</strong>
+          <span>Last 7 days</span>
+        </div>
+        <div class="metric-card">
+          <label>Custom Plots</label>
+          <strong id="statCustom">—</strong>
+          <span>Custom requirements</span>
+        </div>
+        <div class="metric-card">
+          <label>Latest Lead</label>
+          <strong id="statLatest" style="font-size:0.95rem;">—</strong>
+          <span id="statLatestDate">—</span>
+        </div>
+      </div>
+
+      <div class="panels">
+        <div class="panel">
+          <h2>Plot Size Distribution</h2>
+          <div class="plot-bars" id="plotBars">
+            <p class="empty-state">Loading...</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Recent Enquiries</h2>
+          <ul class="recent-list" id="recentList">
+            <li class="empty-state">Loading...</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel table-panel">
+        <div class="table-toolbar">
+          <h2 style="margin:0">All Enquiries</h2>
+          <input type="search" class="search-input" id="searchInput" placeholder="Search name, phone, email..." />
+        </div>
+        <div class="table-wrap" id="tableWrap">
+          <div class="loading-state">Loading enquiries...</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <div class="confirm-modal" id="logoutConfirmModal" role="dialog" aria-modal="true" aria-labelledby="logoutConfirmTitle" aria-hidden="true">
+    <div class="confirm-modal-backdrop" id="logoutConfirmBackdrop"></div>
+    <div class="confirm-modal-dialog">
+      <div class="confirm-modal-icon" aria-hidden="true">↪</div>
+      <h3 id="logoutConfirmTitle">Logout?</h3>
+      <p>Are you sure you want to leave the admin dashboard? You will need to enter your admin ID again to come back.</p>
+      <div class="confirm-modal-actions">
+        <button type="button" class="btn btn-ghost" id="logoutCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="logoutConfirmBtn">Yes, Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_KEY = 'vcgalaxy_admin_auth';
+    const API_URL = 'https://9d0v8dli3c.execute-api.ap-south-1.amazonaws.com/dev/vcGalleryContact';
+
+    if (sessionStorage.getItem(SESSION_KEY) !== '1') {
+      window.location.href = 'index.html';
+    }
+
+    let allContacts = [];
+
+    const plotLabels = {
+      '30x40': '30 × 40 ft',
+      '30x50': '30 × 50 ft',
+      '40x60': '40 × 60 ft',
+      'custom': 'Custom',
+    };
+
+    function formatDate(value) {
+      if (!value) return '—';
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return String(value);
+      return d.toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit',
+      });
+    }
+
+    function formatPhone(phone) {
+      if (phone == null) return '—';
+      const s = String(phone);
+      if (s.length === 10) return `+91 ${s.slice(0, 5)} ${s.slice(5)}`;
+      return s;
+    }
+
+    function plotLabel(size) {
+      if (!size) return '—';
+      return plotLabels[size] || size;
+    }
+
+    function isThisWeek(dateStr) {
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return false;
+      const now = new Date();
+      const weekAgo = new Date(now);
+      weekAgo.setDate(now.getDate() - 7);
+      return d >= weekAgo;
+    }
+
+    function updateStats(rows) {
+      document.getElementById('statTotal').textContent = rows.length;
+      document.getElementById('statWeek').textContent = rows.filter((r) => isThisWeek(r.created_At)).length;
+      document.getElementById('statCustom').textContent = rows.filter((r) => r.plat_size === 'custom').length;
+      const latest = rows[0];
+      if (latest) {
+        document.getElementById('statLatest').textContent = latest.name || '—';
+        document.getElementById('statLatestDate').textContent = formatDate(latest.created_At);
+      } else {
+        document.getElementById('statLatest').textContent = '—';
+        document.getElementById('statLatestDate').textContent = 'No leads yet';
+      }
+    }
+
+    function renderPlotBars(rows) {
+      const el = document.getElementById('plotBars');
+      const counts = { '30x40': 0, '30x50': 0, '40x60': 0, custom: 0 };
+      rows.forEach((r) => {
+        const key = r.plat_size in counts ? r.plat_size : 'custom';
+        counts[key] += 1;
+      });
+      const max = Math.max(1, ...Object.values(counts));
+      el.innerHTML = Object.entries(counts).map(([key, count]) => `
+        <div class="plot-bar-row">
+          <span>${plotLabel(key)}</span>
+          <div class="plot-bar-track"><div class="plot-bar-fill" style="width:${(count / max) * 100}%"></div></div>
+          <span>${count}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderRecent(rows) {
+      const el = document.getElementById('recentList');
+      const recent = rows.slice(0, 5);
+      if (!recent.length) {
+        el.innerHTML = '<li class="empty-state">No enquiries yet</li>';
+        return;
+      }
+      el.innerHTML = recent.map((r) => `
+        <li>
+          <strong>${escapeHtml(r.name || '—')}</strong>
+          <span>${plotLabel(r.plat_size)} · ${formatDate(r.created_At)}</span>
+        </li>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTable(rows) {
+      const wrap = document.getElementById('tableWrap');
+      if (!rows.length) {
+        wrap.innerHTML = '<div class="empty-state">No enquiries found.</div>';
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="table-desktop">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Plot Size</th>
+                <th>Message</th>
+                <th>Submitted</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r) => `
+                <tr>
+                  <td>#${r.id ?? '—'}</td>
+                  <td><strong>${escapeHtml(r.name || '—')}</strong></td>
+                  <td>${formatPhone(r.phone)}</td>
+                  <td>${escapeHtml(r.email || '—')}</td>
+                  <td><span class="badge">${escapeHtml(plotLabel(r.plat_size))}</span></td>
+                  <td>${escapeHtml(r.message || '—')}</td>
+                  <td>${formatDate(r.created_At)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="table-mobile">
+          <div class="enquiry-cards">
+            ${rows.map((r) => `
+              <article class="enquiry-card">
+                <div class="enquiry-card-head">
+                  <strong>${escapeHtml(r.name || '—')}</strong>
+                  <span class="badge">${escapeHtml(plotLabel(r.plat_size))}</span>
+                </div>
+                <div class="enquiry-card-meta">
+                  <span><b>ID:</b> #${r.id ?? '—'}</span>
+                  <span><b>Phone:</b> ${formatPhone(r.phone)}</span>
+                  <span><b>Email:</b> ${escapeHtml(r.email || '—')}</span>
+                  <span><b>Message:</b> ${escapeHtml(r.message || '—')}</span>
+                  <span><b>Submitted:</b> ${formatDate(r.created_At)}</span>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function filterRows(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return allContacts;
+      return allContacts.filter((r) => {
+        const hay = [r.name, r.phone, r.email, r.plat_size, r.message, r.id].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    async function loadContacts() {
+      const wrap = document.getElementById('tableWrap');
+      const status = document.getElementById('liveStatus');
+      wrap.innerHTML = '<div class="loading-state">Loading enquiries...</div>';
+      status.textContent = 'Syncing...';
+
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Failed to load data');
+        allContacts = Array.isArray(data) ? data : [];
+        allContacts.sort((a, b) => new Date(b.created_At) - new Date(a.created_At));
+
+        updateStats(allContacts);
+        renderPlotBars(allContacts);
+        renderRecent(allContacts);
+        renderTable(filterRows(document.getElementById('searchInput').value));
+        status.textContent = 'Live';
+      } catch (err) {
+        wrap.innerHTML = `<div class="error-state">${escapeHtml(err.message)}<br><br>Check API connection and try Refresh.</div>`;
+        status.textContent = 'Offline';
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', loadContacts);
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      renderTable(filterRows(e.target.value));
+    });
+    const logoutModal = document.getElementById('logoutConfirmModal');
+    const logoutBackdrop = document.getElementById('logoutConfirmBackdrop');
+
+    function openLogoutConfirm() {
+      closeSidebar();
+      logoutModal.classList.add('open');
+      logoutModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('logoutCancelBtn').focus();
+    }
+
+    function closeLogoutConfirm() {
+      logoutModal.classList.remove('open');
+      logoutModal.setAttribute('aria-hidden', 'true');
+      if (!sidebar.classList.contains('open')) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    function performLogout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      window.location.href = 'index.html';
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', openLogoutConfirm);
+    document.getElementById('logoutCancelBtn').addEventListener('click', closeLogoutConfirm);
+    document.getElementById('logoutConfirmBtn').addEventListener('click', performLogout);
+    logoutBackdrop.addEventListener('click', closeLogoutConfirm);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && logoutModal.classList.contains('open')) closeLogoutConfirm();
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+    function setSidebarOpen(open) {
+      sidebar.classList.toggle('open', open);
+      sidebarBackdrop.classList.toggle('visible', open);
+      sidebarBackdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    function closeSidebar() {
+      setSidebarOpen(false);
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      setSidebarOpen(!sidebar.classList.contains('open'));
+    });
+    document.getElementById('sidebarClose').addEventListener('click', closeSidebar);
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSidebar();
+    });
+    sidebar.querySelectorAll('.sidebar-nav a').forEach((link) => {
+      link.addEventListener('click', closeSidebar);
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900) closeSidebar();
+    });
+
+    loadContacts();
+  </script>
+</body>
+</html>
