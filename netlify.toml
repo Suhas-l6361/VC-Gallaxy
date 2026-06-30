@@ -1,0 +1,9 @@
+# Git deploy: publish the frontend folder.
+# Netlify Drop: upload the whole "VC GALAXY Project" folder — root index.html redirects to /frontend/vc-galaxy/
+[build]
+  publish = "frontend"
+
+[[redirects]]
+  from = "/"
+  to = "/vc-galaxy/"
+  status = 302

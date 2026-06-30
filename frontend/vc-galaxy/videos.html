@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VC GALAXY Videos — Brand films, site updates and lifestyle showcases." />
+  <title>VC GALAXY Videos | Mega Premium Residential Layout</title>
+  <link rel="icon" type="image/png" href="../images/Vc%20gallexy%20logo.png" />
+  <link rel="shortcut icon" type="image/png" href="../images/Vc%20gallexy%20logo.png" />
+  <link rel="apple-touch-icon" href="../images/Vc%20gallexy%20logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #060a10;
+      --bg-navy: #0a0e17;
+      --gold: #d4af37;
+      --gold-light: #f0d060;
+      --gold-dim: rgba(212, 175, 55, 0.35);
+      --white: #f5f3ef;
+      --muted: #8a919c;
+      --border-gold: rgba(212, 175, 55, 0.45);
+      --font-display: 'Cinzel', serif;
+      --font-serif: 'Cormorant Garamond', serif;
+      --font-body: 'Outfit', sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-deep);
+      color: var(--white);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .videos-page {
+      padding: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem) clamp(3rem, 6vw, 5rem);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .videos-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: clamp(2rem, 5vw, 3.5rem);
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.4rem;
+      background: transparent;
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.3s, border-color 0.3s, color 0.3s;
+    }
+    .btn-back:hover {
+      background: rgba(212, 175, 55, 0.1);
+      border-color: var(--gold);
+      color: var(--white);
+    }
+    .btn-back span { font-size: 1.1rem; line-height: 1; }
+
+    .videos-page-header { text-align: center; flex: 1; min-width: 200px; }
+
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--white);
+    }
+
+    .videos-count {
+      display: inline-block;
+      margin-top: 0.75rem;
+      padding: 0.35rem 1rem;
+      border: 1px solid var(--border-gold);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .videos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(1rem, 2vw, 1.25rem);
+    }
+
+    .video-card {
+      background: rgba(10, 14, 23, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.15);
+      transition: border-color 0.35s, box-shadow 0.35s;
+      display: flex;
+      flex-direction: column;
+    }
+    .video-card:hover,
+    .video-card.is-playing {
+      border-color: var(--border-gold);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .video-frame {
+      position: relative;
+      background: #000;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+    }
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .video-poster {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .video-card.is-playing .video-poster {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .video-play-btn {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 10, 16, 0.35);
+      border: none;
+      cursor: pointer;
+      z-index: 2;
+      transition: background 0.35s, opacity 0.35s;
+    }
+    .video-play-btn::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      background: rgba(6, 10, 16, 0.78);
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.2);
+      transition: transform 0.35s var(--ease-out);
+    }
+    .video-play-btn svg {
+      position: relative;
+      z-index: 1;
+      width: 20px;
+      height: 20px;
+      fill: var(--gold-light);
+      margin-left: 3px;
+      pointer-events: none;
+    }
+    .video-card.is-playing .video-play-btn {
+      display: none;
+    }
+
+    .video-fs-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      z-index: 4;
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(6, 10, 16, 0.88);
+      color: var(--gold-light);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, background 0.3s, border-color 0.3s;
+      backdrop-filter: blur(6px);
+    }
+    .video-fs-btn svg {
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+    .video-fs-btn:hover {
+      background: rgba(212, 175, 55, 0.15);
+      border-color: var(--gold);
+      color: var(--white);
+    }
+    .video-card.is-playing .video-fs-btn,
+    .video-frame.is-fullscreen .video-fs-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .video-frame.is-fullscreen,
+    .video-frame:fullscreen,
+    .video-frame:-webkit-full-screen {
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-frame.is-fullscreen video,
+    .video-frame:fullscreen video,
+    .video-frame:-webkit-full-screen video {
+      object-fit: contain;
+      width: 100%;
+      height: 100%;
+    }
+
+    .video-meta {
+      padding: 1rem 1.1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+    .video-badge {
+      font-family: var(--font-display);
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      align-self: flex-start;
+      padding: 0.25rem 0.5rem;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: rgba(212, 175, 55, 0.06);
+    }
+    .video-meta h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 2vw, 1.12rem);
+      font-weight: 500;
+      color: var(--white);
+      line-height: 1.35;
+    }
+    .video-meta p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    @media (max-width: 900px) {
+      .videos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .videos-grid { grid-template-columns: 1fr; }
+      .videos-top { flex-direction: column; align-items: stretch; }
+      .videos-page-header { order: -1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="videos-page">
+    <div class="videos-top">
+      <a href="index.html#videos" class="btn-back"><span>←</span> Back to Home</a>
+      <div class="videos-page-header">
+        <p class="section-label">On Screen</p>
+        <h1 class="page-title">VC Galaxy Videos</h1>
+        <span class="videos-count" id="videosCount"></span>
+      </div>
+      <div style="width: 140px;" aria-hidden="true"></div>
+    </div>
+    <div class="videos-grid" id="videosGrid"></div>
+  </main>
+
+  <script src="video-data.js"></script>
+  <script src="video-controls.js"></script>
+  <script>
+    (function initVideosPage() {
+      const grid = document.getElementById('videosGrid');
+      const countEl = document.getElementById('videosCount');
+      if (!grid || !window.VC_VIDEOS) return;
+
+      countEl.textContent = VC_VIDEOS.length + ' Videos';
+
+      VC_VIDEOS.forEach(function (item) {
+        const src = typeof encodeVideoSrc === 'function' ? encodeVideoSrc(item.src) : item.src;
+        const card = document.createElement('article');
+        card.className = 'video-card';
+
+        const frame = document.createElement('div');
+        frame.className = 'video-frame';
+
+        const video = document.createElement('video');
+        video.preload = 'none';
+        video.playsInline = true;
+        const source = document.createElement('source');
+        source.src = src;
+        source.type = 'video/mp4';
+        video.appendChild(source);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'video-play-btn';
+        btn.setAttribute('aria-label', 'Play ' + item.title);
+        btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+        frame.appendChild(video);
+        frame.appendChild(btn);
+
+        const meta = document.createElement('div');
+        meta.className = 'video-meta';
+        meta.innerHTML =
+          '<span class="video-badge">' + item.badge + '</span>' +
+          '<h2>' + item.title + '</h2>' +
+          '<p>' + item.desc + '</p>';
+
+        card.appendChild(frame);
+        card.appendChild(meta);
+        grid.appendChild(card);
+
+        function prepareThumbnail() {
+          if (video.dataset.thumbReady === '1') return;
+          video.muted = true;
+          video.currentTime = 0.5;
+          const onSeeked = function () {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = video.videoWidth || 640;
+              canvas.height = video.videoHeight || 360;
+              canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+              const img = document.createElement('img');
+              img.className = 'video-poster';
+              img.alt = '';
+              img.src = canvas.toDataURL('image/jpeg', 0.82);
+              frame.insertBefore(img, video);
+              video.dataset.thumbReady = '1';
+            } catch (e) { /* ignore */ }
+            video.pause();
+            video.currentTime = 0;
+          };
+          video.addEventListener('seeked', onSeeked, { once: true });
+          video.load();
+        }
+
+        if ('IntersectionObserver' in window) {
+          const obs = new IntersectionObserver(function (entries, o) {
+            if (!entries[0].isIntersecting) return;
+            prepareThumbnail();
+            o.disconnect();
+          }, { rootMargin: '200px' });
+          obs.observe(card);
+        }
+
+        btn.addEventListener('click', function () {
+          if (!video.paused) {
+            video.pause();
+            return;
+          }
+          document.querySelectorAll('.video-card video').forEach(function (other) {
+            if (other !== video) {
+              other.pause();
+            }
+          });
+          video.muted = false;
+          video.currentTime = 0;
+          video.play().catch(function () {});
+        });
+
+        video.addEventListener('click', function () {
+          if (!video.paused) video.pause();
+        });
+        video.addEventListener('play', function () {
+          card.classList.add('is-playing');
+        });
+        video.addEventListener('pause', function () {
+          card.classList.remove('is-playing');
+        });
+      });
+
+      if (typeof initVideoFullscreenControls === 'function') {
+        initVideoFullscreenControls('#videosGrid');
+      }
+    })();
+  </script>
+</body>
+</html>
