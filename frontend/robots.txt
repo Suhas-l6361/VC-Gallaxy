@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Disallow: /vc-galaxy/admin.html
+Disallow: /admin.html
+
+Sitemap: https://stone-grey.com/vc-galaxy/

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>VC Galaxy Admin Dashboard</title>
   <link rel="icon" type="image/png" href="../images/Vc%20gallexy%20logo.png" />
   <link rel="shortcut icon" type="image/png" href="../images/Vc%20gallexy%20logo.png" />
@@ -617,7 +618,15 @@
     }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false">
+<script>
+(function () {
+  var opts = { capture: true, passive: false };
+  function block(e) { e.preventDefault(); e.stopPropagation(); return false; }
+  document.addEventListener('contextmenu', block, opts);
+  window.addEventListener('contextmenu', block, opts);
+})();
+</script>
   <div class="dash-layout">
     <aside class="sidebar" id="sidebar">
       <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close menu">×</button>
@@ -727,6 +736,7 @@
     </div>
   </div>
 
+  <script src="security.js"></script>
   <script>
     const SESSION_KEY = 'vcgalaxy_admin_auth';
     const API_URL = 'https://9d0v8dli3c.execute-api.ap-south-1.amazonaws.com/dev/vcGalleryContact';

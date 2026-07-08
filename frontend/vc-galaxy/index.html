@@ -235,6 +235,12 @@
     }
     .nav-links a:hover { color: var(--gold-light); }
     .nav-links a:hover::after { width: 100%; }
+    .nav-links a.is-active {
+      color: var(--gold-light);
+    }
+    .nav-links a.is-active::after {
+      width: 100%;
+    }
     .nav-links .nav-site-visit,
     .nav-site-visit {
       flex-shrink: 0;
@@ -383,17 +389,25 @@
         linear-gradient(to bottom, rgba(6,10,16,0.55) 0%, transparent 14%),
         linear-gradient(to top, rgba(6,10,16,0.92) 0%, rgba(6,10,16,0.45) 22%, transparent 48%);
     }
-    /* Mask Gemini AI sparkle watermark (bottom-right of hero image) */
-    .hero-visual::after {
+    /* Hide Gemini / AI sparkle watermark (bottom-right corner) on the website */
+    .ai-watermark-clean,
+    .hero-visual .hero-bg {
+      clip-path: inset(0 7% 8% 0);
+    }
+    .hero-visual .hero-overlay {
+      z-index: 1;
+    }
+    .hero-visual::after,
+    .gallery-item.is-ai-image::after {
       content: '';
       position: absolute;
       right: 0;
       bottom: 0;
-      width: clamp(44px, 11vw, 72px);
-      height: clamp(32px, 8vw, 52px);
-      z-index: 2;
+      width: clamp(60px, 14%, 112px);
+      height: clamp(48px, 11%, 88px);
+      z-index: 3;
       pointer-events: none;
-      background: linear-gradient(145deg, transparent 35%, rgba(6, 10, 16, 0.55) 60%, rgba(6, 10, 16, 0.98) 100%);
+      background: #141210;
     }
 
     .hero-bottom {
@@ -1571,19 +1585,6 @@
       flex-direction: column;
       justify-content: flex-end;
       min-height: 250px;
-    }
-    .amenity-bento-hero::before {
-      content: '✦';
-      position: absolute;
-      top: 1.1rem;
-      right: 1.25rem;
-      font-size: 1.35rem;
-      color: rgba(212, 175, 55, 0.45);
-      animation: amenitySpark 3.5s ease-in-out infinite;
-    }
-    @keyframes amenitySpark {
-      0%, 100% { opacity: 0.35; transform: scale(1) rotate(0deg); }
-      50% { opacity: 0.9; transform: scale(1.12) rotate(18deg); }
     }
     .amenity-bento-hero-label {
       font-size: calc(0.62rem + 1.5px);
@@ -4785,6 +4786,7 @@
       transition: color 0.3s;
     }
     .mobile-menu a:hover { color: var(--gold); }
+    .mobile-menu .mobile-link.is-active { color: var(--gold); }
     .mobile-menu .mobile-link--cta {
       position: relative;
       margin-top: 0.75rem;
@@ -5494,7 +5496,15 @@
     .password-toggle.is-visible .icon-eye-off { display: block; }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false">
+<script>
+(function () {
+  var opts = { capture: true, passive: false };
+  function block(e) { e.preventDefault(); e.stopPropagation(); return false; }
+  document.addEventListener('contextmenu', block, opts);
+  window.addEventListener('contextmenu', block, opts);
+})();
+</script>
 
   <!-- Preloader -->
   <div class="preloader" id="preloader">
@@ -5603,16 +5613,20 @@
         <p>Share your details and our team will reach out shortly.</p>
       </div>
       <form class="enquiry-modal-form contact-form" id="enquiryModalForm">
+        <div class="form-honeypot" aria-hidden="true">
+          <label for="enquiry-hp">Leave blank</label>
+          <input type="text" id="enquiry-hp" name="website" tabindex="-1" autocomplete="off" />
+        </div>
         <div class="form-group">
-          <input type="text" id="modal-name" name="name" placeholder=" " required autocomplete="name" />
+          <input type="text" id="modal-name" name="name" placeholder=" " required autocomplete="name" maxlength="80" />
           <label for="modal-name">Full Name</label>
         </div>
         <div class="form-group">
-          <input type="tel" id="modal-phone" name="phone" placeholder=" " required autocomplete="tel" />
+          <input type="tel" id="modal-phone" name="phone" placeholder=" " required autocomplete="tel" maxlength="20" />
           <label for="modal-phone">Phone Number</label>
         </div>
         <div class="form-group">
-          <input type="email" id="modal-email" name="email" placeholder=" " required autocomplete="email" />
+          <input type="email" id="modal-email" name="email" placeholder=" " required autocomplete="email" maxlength="120" />
           <label for="modal-email">Email Address</label>
         </div>
         <div class="form-group">
@@ -5625,7 +5639,7 @@
           </select>
         </div>
         <div class="form-group">
-          <textarea id="modal-message" name="message" placeholder=" " rows="3"></textarea>
+          <textarea id="modal-message" name="message" placeholder=" " rows="3" maxlength="1000"></textarea>
           <label for="modal-message">Your Message</label>
         </div>
         <button type="submit" class="btn-primary">Submit Enquiry</button>
@@ -5645,20 +5659,24 @@
         <p>Tell us how to reach you — our team will contact you to schedule your visit.</p>
       </div>
       <form class="enquiry-modal-form contact-form" id="siteVisitForm">
+        <div class="form-honeypot" aria-hidden="true">
+          <label for="sitevisit-hp">Leave blank</label>
+          <input type="text" id="sitevisit-hp" name="website" tabindex="-1" autocomplete="off" />
+        </div>
         <div class="form-group">
-          <input type="text" id="site-visit-name" name="name" placeholder=" " required autocomplete="name" />
+          <input type="text" id="site-visit-name" name="name" placeholder=" " required autocomplete="name" maxlength="80" />
           <label for="site-visit-name">Full Name</label>
         </div>
         <div class="form-group">
-          <input type="email" id="site-visit-email" name="email" placeholder=" " required autocomplete="email" />
+          <input type="email" id="site-visit-email" name="email" placeholder=" " required autocomplete="email" maxlength="120" />
           <label for="site-visit-email">Email Address</label>
         </div>
         <div class="form-group">
-          <input type="tel" id="site-visit-phone" name="phone" placeholder=" " required autocomplete="tel" />
+          <input type="tel" id="site-visit-phone" name="phone" placeholder=" " required autocomplete="tel" maxlength="20" />
           <label for="site-visit-phone">Phone Number</label>
         </div>
         <div class="form-group">
-          <input type="text" id="site-visit-city" name="city" placeholder=" " required autocomplete="address-level2" />
+          <input type="text" id="site-visit-city" name="city" placeholder=" " required autocomplete="address-level2" maxlength="80" />
           <label for="site-visit-city">City</label>
         </div>
         <button type="submit" class="btn-primary">Submit</button>
@@ -6809,16 +6827,20 @@
     </div>
     <div class="contact-body">
       <form class="contact-form reveal" id="contactForm">
+        <div class="form-honeypot" aria-hidden="true">
+          <label for="contact-hp">Leave blank</label>
+          <input type="text" id="contact-hp" name="website" tabindex="-1" autocomplete="off" />
+        </div>
         <div class="form-group">
-          <input type="text" id="name" name="name" placeholder=" " required autocomplete="name" />
+          <input type="text" id="name" name="name" placeholder=" " required autocomplete="name" maxlength="80" />
           <label for="name">Full Name</label>
         </div>
         <div class="form-group">
-          <input type="tel" id="phone" name="phone" placeholder=" " required autocomplete="tel" />
+          <input type="tel" id="phone" name="phone" placeholder=" " required autocomplete="tel" maxlength="20" />
           <label for="phone">Phone Number</label>
         </div>
         <div class="form-group">
-          <input type="email" id="email" name="email" placeholder=" " required autocomplete="email" />
+          <input type="email" id="email" name="email" placeholder=" " required autocomplete="email" maxlength="120" />
           <label for="email">Email Address</label>
         </div>
         <div class="form-group">
@@ -6831,7 +6853,7 @@
           </select>
         </div>
         <div class="form-group">
-          <textarea id="message" name="message" placeholder=" "></textarea>
+          <textarea id="message" name="message" placeholder=" " maxlength="1000"></textarea>
           <label for="message">Your Message</label>
         </div>
         <button type="submit" class="btn-primary">Send Enquiry</button>
@@ -7034,6 +7056,7 @@
     </form>
   </div>
 
+  <script src="security.js"></script>
   <script src="gallery-data.js"></script>
   <script src="video-controls.js"></script>
   <script>
@@ -7354,6 +7377,10 @@
         return cleanLabel(file);
       }
 
+      function isAiGeneratedImage(file) {
+        return /gemini|chatgpt|generated_image|generated image/i.test(file || '');
+      }
+
       function buildGalleryPreview() {
         if (galleryBuilt) return;
         galleryBuilt = true;
@@ -7362,12 +7389,13 @@
           : GALLERY_IMAGES.slice(0, PREVIEW_COUNT);
         previewImages.forEach((file, i) => {
           const item = document.createElement('div');
-          item.className = 'gallery-item';
+          item.className = 'gallery-item' + (isAiGeneratedImage(file) ? ' is-ai-image' : '');
           const src = imageSrc(file);
           const label = getGalleryLabel(file);
           const img = document.createElement('img');
           img.dataset.src = src;
           img.alt = label;
+          if (isAiGeneratedImage(file)) img.classList.add('ai-watermark-clean');
           img.loading = 'lazy';
           img.decoding = 'async';
           img.setAttribute('fetchpriority', 'low');
@@ -7566,6 +7594,8 @@
     // Reliable in-page anchor navigation (offsets fixed nav + content-visibility layout)
     (function initAnchorNav() {
       const CV_SECTIONS = '.about, .sports-arena, .mall-showcase, .clubhouse, .amenities, .gallery, .video-showcase, .civic-connectivity, .nearest-places, .celebrity-testimonials, .investment, .contact';
+      const NAV_SECTION_IDS = ['home', 'about', 'mall', 'clubhouse', 'amenities', 'gallery', 'videos', 'contact'];
+      const navSectionLinks = document.querySelectorAll('.nav-links a[href^="#"]:not(.nav-get-touch), .mobile-menu .mobile-link[href^="#"]');
 
       function unlockSectionLayout() {
         document.querySelectorAll(CV_SECTIONS).forEach((el) => {
@@ -7578,9 +7608,31 @@
         return (nav ? nav.getBoundingClientRect().height : 80) + 16;
       }
 
+      function setActiveNav(id) {
+        navSectionLinks.forEach((link) => {
+          const linkId = decodeURIComponent((link.getAttribute('href') || '').slice(1));
+          link.classList.toggle('is-active', linkId === id);
+        });
+      }
+
+      function getActiveSectionId() {
+        const offset = getNavOffset() + 32;
+        let active = 'home';
+        NAV_SECTION_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= offset) active = id;
+        });
+        return active;
+      }
+
+      function updateActiveNav() {
+        setActiveNav(getActiveSectionId());
+      }
+
       function scrollToSection(id, behavior) {
         if (id === 'home') {
           window.scrollTo({ top: 0, behavior });
+          setActiveNav('home');
           return;
         }
         const target = document.getElementById(id);
@@ -7596,8 +7648,22 @@
 
         scroll('smooth');
         requestAnimationFrame(() => requestAnimationFrame(() => scroll('auto')));
-        window.setTimeout(() => scroll('auto'), 450);
+        window.setTimeout(() => {
+          scroll('auto');
+          updateActiveNav();
+        }, 450);
+        setActiveNav(id);
       }
+
+      let scrollSpyTicking = false;
+      window.addEventListener('scroll', () => {
+        if (scrollSpyTicking) return;
+        scrollSpyTicking = true;
+        requestAnimationFrame(() => {
+          updateActiveNav();
+          scrollSpyTicking = false;
+        });
+      }, { passive: true });
 
       document.addEventListener('click', (e) => {
         const link = e.target.closest('a[href^="#"]');
@@ -7621,6 +7687,8 @@
         window.addEventListener('load', () => {
           window.setTimeout(() => scrollToSection(decodeURIComponent(location.hash.slice(1)), 'auto'), 400);
         });
+      } else {
+        updateActiveNav();
       }
     })();
 
@@ -7635,17 +7703,31 @@
       const successMessage = document.getElementById('successModalMessage');
       const defaultSuccessTitle = successTitle.textContent;
       const defaultSuccessMessage = successMessage.textContent;
+      const sec = () => window.VCGalaxySecurity || {};
 
       function buildPayload(form) {
         const fd = new FormData(form);
         const phoneDigits = String(fd.get('phone') || '').replace(/\D/g, '');
+        const sanitize = (value, max) => (sec().sanitizeText ? sec().sanitizeText(value, max) : String(value || '').trim().slice(0, max));
         return {
-          name: String(fd.get('name') || '').trim(),
-          phone: phoneDigits,
-          email: String(fd.get('email') || '').trim(),
-          plat_size: String(fd.get('interest') || '').trim(),
-          message: String(fd.get('message') || '').trim() || null,
+          name: sanitize(fd.get('name'), 80),
+          phone: phoneDigits.slice(0, 15),
+          email: sanitize(fd.get('email'), 120),
+          plat_size: sanitize(fd.get('interest'), 40),
+          message: sanitize(fd.get('message'), 1000) || null,
         };
+      }
+
+      function guardForm(form, errorEl) {
+        if (sec().isHoneypotFilled && sec().isHoneypotFilled(form)) {
+          return 'honeypot';
+        }
+        if (sec().canSubmitForm && !sec().canSubmitForm()) {
+          const wait = sec().getCooldownSeconds ? sec().getCooldownSeconds() : 8;
+          showError(errorEl, `Please wait ${wait} seconds before submitting again.`);
+          return 'cooldown';
+        }
+        return null;
       }
 
       function showError(el, message) {
@@ -7684,6 +7766,15 @@
         e.preventDefault();
         clearError(errorEl);
 
+        const blocked = guardForm(form, errorEl);
+        if (blocked === 'honeypot') {
+          form.reset();
+          if (afterSuccess) afterSuccess();
+          openSuccessModal();
+          return;
+        }
+        if (blocked === 'cooldown') return;
+
         const payload = buildPayload(form);
         if (!payload.name || !payload.email || !payload.phone) {
           showError(errorEl, 'Please fill in name, email, and phone.');
@@ -7693,6 +7784,16 @@
           showError(errorEl, 'Please select a plot size.');
           return;
         }
+        if (sec().isValidEmail && !sec().isValidEmail(payload.email)) {
+          showError(errorEl, 'Please enter a valid email address.');
+          return;
+        }
+        if (sec().isValidPhone && !sec().isValidPhone(payload.phone)) {
+          showError(errorEl, 'Please enter a valid phone number.');
+          return;
+        }
+
+        if (sec().recordFormSubmit) sec().recordFormSubmit();
 
         const btn = form.querySelector('.btn-primary');
         const origLabel = btn.textContent;
@@ -7727,16 +7828,39 @@
         e.preventDefault();
         clearError(errorEl);
 
+        const blocked = guardForm(form, errorEl);
+        if (blocked === 'honeypot') {
+          form.reset();
+          if (afterSuccess) afterSuccess();
+          openSuccessModal({
+            title: 'Request Received!',
+            message: 'Thank you! Our team will contact you shortly to schedule your free site visit.',
+          });
+          return;
+        }
+        if (blocked === 'cooldown') return;
+
         const fd = new FormData(form);
-        const name = String(fd.get('name') || '').trim();
-        const email = String(fd.get('email') || '').trim();
-        const phone = String(fd.get('phone') || '').replace(/\D/g, '');
-        const city = String(fd.get('city') || '').trim();
+        const sanitize = (value, max) => (sec().sanitizeText ? sec().sanitizeText(value, max) : String(value || '').trim().slice(0, max));
+        const name = sanitize(fd.get('name'), 80);
+        const email = sanitize(fd.get('email'), 120);
+        const phone = String(fd.get('phone') || '').replace(/\D/g, '').slice(0, 15);
+        const city = sanitize(fd.get('city'), 80);
 
         if (!name || !email || !phone || !city) {
           showError(errorEl, 'Please fill in all fields.');
           return;
         }
+        if (sec().isValidEmail && !sec().isValidEmail(email)) {
+          showError(errorEl, 'Please enter a valid email address.');
+          return;
+        }
+        if (sec().isValidPhone && !sec().isValidPhone(phone)) {
+          showError(errorEl, 'Please enter a valid phone number.');
+          return;
+        }
+
+        if (sec().recordFormSubmit) sec().recordFormSubmit();
 
         const payload = {
           name,

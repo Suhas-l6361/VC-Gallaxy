@@ -195,7 +195,15 @@
     }
   </style>
 </head>
-<body>
+<body class="legal-page" oncontextmenu="return false">
+<script>
+(function () {
+  var opts = { capture: true, passive: false };
+  function block(e) { e.preventDefault(); e.stopPropagation(); return false; }
+  document.addEventListener('contextmenu', block, opts);
+  window.addEventListener('contextmenu', block, opts);
+})();
+</script>
   <main class="terms-page">
     <div class="terms-top">
       <a href="index.html" class="btn-back"><span>←</span> Back to Home</a>
@@ -282,5 +290,6 @@
       By using our Site, you acknowledge that you have read, understood, and agreed to be bound by this Privacy Policy.
     </p>
   </main>
+  <script src="security.js"></script>
 </body>
 </html>

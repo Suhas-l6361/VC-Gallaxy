@@ -284,7 +284,15 @@
     }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false">
+<script>
+(function () {
+  var opts = { capture: true, passive: false };
+  function block(e) { e.preventDefault(); e.stopPropagation(); return false; }
+  document.addEventListener('contextmenu', block, opts);
+  window.addEventListener('contextmenu', block, opts);
+})();
+</script>
   <main class="videos-page">
     <div class="videos-top">
       <a href="index.html#videos" class="btn-back"><span>←</span> Back to Home</a>
@@ -298,6 +306,7 @@
     <div class="videos-grid" id="videosGrid"></div>
   </main>
 
+  <script src="security.js"></script>
   <script src="video-data.js"></script>
   <script src="video-controls.js"></script>
   <script>

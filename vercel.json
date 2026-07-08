@@ -1,7 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/", "destination": "/frontend/vc-galaxy/index.html" },
-    { "source": "/vc-galaxy", "destination": "/frontend/vc-galaxy/index.html" },
-    { "source": "/vc-galaxy/", "destination": "/frontend/vc-galaxy/index.html" }
-  ]
-}
