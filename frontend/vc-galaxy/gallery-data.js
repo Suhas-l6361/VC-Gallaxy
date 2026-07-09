@@ -2,12 +2,12 @@
 window.NEW_SITE_IMAGES = Array.from({ length: 17 }, (_, i) => 'newimg' + (i + 1) + '.jpg');
 
 window.GALLERY_PREVIEW_IMAGES = [
-  'newimg2.jpg',
-  'newimg5.jpg',
+  'newimg10.jpg',
+  'newimg17.jpg',
   'newimg8.jpg',
   'newimg11.jpg',
   'newimg14.jpg',
-  'newimg17.jpg'
+  'newimg15.jpg'
 ];
 
 window.GALLERY_IMAGES = [
@@ -38,6 +38,8 @@ window.GALLERY_IMAGE_LABELS = {
   'newimg15.jpg': 'VC Galaxy — Site Panorama',
   'newimg16.jpg': 'VC Galaxy — Green Buffer',
   'newimg17.jpg': 'VC Galaxy — Latest Site Photo',
+  'vc-galaxy-plotting-levelling.png': 'VC Galaxy — Plotting & Levelling',
+  'vc-galaxy-latest-site.png': 'VC Galaxy — Latest Site Photo',
   'Namdroling Golden Temple.jpg': 'Namdroling Golden Temple',
   'Kaveri Nisargadhama.jpg': 'Kaveri Nisargadhama',
   'Dubare Elephant Camp.jpg': 'Dubare Elephant Camp',
